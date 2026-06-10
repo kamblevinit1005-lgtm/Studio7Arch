@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Studio7architects | Sign In</title>
+    <meta
+      name="description"
+      content="Sign in to Studio7architects — Premium Architectural Quotation Platform"
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Outfit", "sans-serif"] },
+            colors: {
+              charcoal: "#1F2937",
+              gold: { DEFAULT: "#B4935A", hover: "#9E7F49", light: "#EAD7B3" },
+              cream: "#F9FAFB",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      :root {
+        --gold: #b4935a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Outfit", sans-serif;
+      }
+
+      /* Animated gradient background for left panel */
+      .hero-panel {
+        background: linear-gradient(
+          135deg,
+          #111827 0%,
+          #1f2937 40%,
+          #2d3748 100%
+        );
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("https://images.unsplash.com/photo-1600210492493-0946911123ea?auto=format&fit=crop&w=1200&q=80")
+          center/cover no-repeat;
+        opacity: 0.18;
+      }
+      .hero-panel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(17, 24, 39, 0.4) 0%,
+          rgba(17, 24, 39, 0.85) 100%
+        );
+      }
+
+      /* Slide-in animation */
+      @keyframes slideInRight {
+        from {
+          opacity: 0;
+          transform: translateX(32px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-slide {
+        animation: slideInRight 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .animate-fade-0 {
+        animation: fadeInUp 0.5s ease forwards;
+        animation-delay: 0.1s;
+        opacity: 0;
+      }
+      .animate-fade-1 {
+        animation: fadeInUp 0.5s ease forwards;
+        animation-delay: 0.2s;
+        opacity: 0;
+      }
+      .animate-fade-2 {
+        animation: fadeInUp 0.5s ease forwards;
+        animation-delay: 0.3s;
+        opacity: 0;
+      }
+      .animate-fade-3 {
+        animation: fadeInUp 0.5s ease forwards;
+        animation-delay: 0.4s;
+        opacity: 0;
+      }
+      .animate-fade-4 {
+        animation: fadeInUp 0.5s ease forwards;
+        animation-delay: 0.5s;
+        opacity: 0;
+      }
+
+      /* Gold underline input focus */
+      .input-field {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 0.625rem;
+        font-size: 0.875rem;
+        font-family: "Outfit", sans-serif;
+        background: #fff;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        outline: none;
+        color: #1f2937;
+      }
+      .input-field:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(180, 147, 90, 0.12);
+      }
+      .input-field::placeholder {
+        color: #9ca3af;
+      }
+
+      /* Google button */
+      .btn-google {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.625rem;
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 0.625rem;
+        background: #fff;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #374151;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: "Outfit", sans-serif;
+      }
+      .btn-google:hover {
+        background: #f9fafb;
+        border-color: #d1d5db;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+
+      /* Primary gold button */
+      .btn-primary {
+        width: 100%;
+        padding: 0.8125rem 1.25rem;
+        background: var(--gold);
+        color: #fff;
+        border: none;
+        border-radius: 0.625rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: "Outfit", sans-serif;
+        letter-spacing: 0.01em;
+      }
+      .btn-primary:hover {
+        background: #9e7f49;
+        box-shadow: 0 4px 12px rgba(180, 147, 90, 0.3);
+      }
+      .btn-primary:active {
+        transform: scale(0.99);
+      }
+      .btn-primary:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      /* Error toast */
+      #errorBanner {
+        display: none;
+        padding: 0.625rem 0.875rem;
+        background: #fef2f2;
+        border: 1px solid #fca5a5;
+        border-radius: 0.5rem;
+        color: #dc2626;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+      #errorBanner.show {
+        display: block;
+      }
+
+      /* Divider line */
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e5e7eb;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex bg-cream">
+    <!-- ═══ Left Hero Panel ═══════════════════════════════════════════════════ -->
+    <div
+      class="hidden lg:flex flex-col justify-between w-1/2 xl:w-[55%] hero-panel text-white p-12 relative z-10"
+    >
+      <!-- Content sits above ::before and ::after pseudo overlays (z-index via relative) -->
+      <div class="relative z-10">
+        <!-- Logo -->
+        <div class="flex items-center gap-3">
+          <svg
+            class="h-9 w-9 text-gold"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+            />
+          </svg>
+          <div>
+            <span class="text-xl font-bold tracking-wider uppercase"
+              >Studio7</span
+            >
+            <span
+              class="text-[11px] block text-gold tracking-widest uppercase -mt-0.5 font-medium"
+              >architects</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Center quote -->
+      <div class="relative z-10 space-y-6">
+        <div class="w-12 h-0.5 bg-gold"></div>
+        <h1 class="text-4xl xl:text-5xl font-bold leading-tight tracking-tight">
+          Designing Spaces.<br />
+          <span class="text-gold">Inspiring Lives.</span>
+        </h1>
+        <p class="text-gray-300 text-base leading-relaxed max-w-sm">
+          Access your architectural quotation platform to configure, price, and
+          present premium interior solutions.
+        </p>
+        <!-- Feature pills -->
+        <div class="flex flex-wrap gap-2 pt-2">
+          <span
+            class="px-3 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs font-medium text-gray-200"
+            >Real-time Pricing</span
+          >
+          <span
+            class="px-3 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs font-medium text-gray-200"
+            >PDF Quotations</span
+          >
+          <span
+            class="px-3 py-1 bg-white/10 backdrop-blur-sm rounded-full text-xs font-medium text-gray-200"
+            >12+ Product Categories</span
+          >
+        </div>
+      </div>
+
+      <!-- Footer note -->
+      <div class="relative z-10 text-xs text-gray-500">
+        © 2026 Studio7architects. All rights reserved.
+      </div>
+    </div>
+
+    <!-- ═══ Right Auth Panel ══════════════════════════════════════════════════ -->
+    <div
+      class="flex-1 flex items-center justify-center p-6 sm:p-10 bg-white lg:bg-cream animate-slide"
+    >
+      <div class="w-full max-w-md space-y-7">
+        <!-- Mobile logo -->
+        <div class="flex lg:hidden items-center gap-2 mb-2">
+          <svg
+            class="h-7 w-7 text-gold"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+            />
+          </svg>
+          <div>
+            <span class="font-bold tracking-wider uppercase text-charcoal"
+              >Studio7</span
+            >
+            <span
+              class="text-[10px] block text-gold tracking-widest uppercase -mt-0.5"
+              >architects</span
+            >
+          </div>
+        </div>
+
+        <!-- Heading -->
+        <div class="animate-fade-0">
+          <h2 class="text-2xl font-bold text-charcoal tracking-tight">
+            Welcome back
+          </h2>
+          <p class="text-sm text-gray-500 mt-1">
+            Sign in to your Studio7 workspace
+          </p>
+        </div>
+
+        <!-- Role Selector (Segmented Control) -->
+        <div class="animate-fade-1 p-1 bg-gray-100 rounded-xl grid grid-cols-2 text-center text-xs font-semibold relative select-none">
+          <button
+            type="button"
+            id="roleUserBtn"
+            onclick="setRole('user')"
+            class="py-2.5 rounded-lg transition-all duration-200 bg-white text-charcoal shadow-sm uppercase tracking-wider font-bold"
+          >
+            User Portal
+          </button>
+          <button
+            type="button"
+            id="roleAdminBtn"
+            onclick="setRole('admin')"
+            class="py-2.5 rounded-lg transition-all duration-200 text-gray-400 hover:text-charcoal uppercase tracking-wider font-bold"
+          >
+            Admin Portal
+          </button>
+        </div>
+
+        <!-- Error Banner -->
+        <div id="errorBanner" role="alert"></div>
+
+        <!-- Google Sign-In -->
+        <div class="animate-fade-1">
+          <button
+            id="googleBtn"
+            class="btn-google"
+            type="button"
+            onclick="signInWithGoogle()"
+          >
+            <!-- Google SVG Icon -->
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M17.64 9.2045c0-.638-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9086c1.7014-1.5668 2.6836-3.8727 2.6836-6.615z"
+                fill="#4285F4"
+              />
+              <path
+                d="M9 18c2.43 0 4.4673-.8055 5.9564-2.1805l-2.9086-2.2581c-.8055.54-1.8368.8591-3.0478.8591-2.3441 0-4.3282-1.5832-5.036-3.7104H.9574v2.3318C2.4382 15.9832 5.4818 18 9 18z"
+                fill="#34A853"
+              />
+              <path
+                d="M3.964 10.71c-.18-.54-.2827-1.1168-.2827-1.71s.1023-1.17.2827-1.71V4.9582H.9573C.3477 6.1732 0 7.5482 0 9s.3477 2.8268.9573 4.0418L3.964 10.71z"
+                fill="#FBBC05"
+              />
+              <path
+                d="M9 3.5795c1.3214 0 2.5077.4541 3.4405 1.346l2.5813-2.5814C13.4632.8918 11.4259 0 9 0 5.4818 0 2.4382 2.0168.9573 4.9582L3.964 7.29C4.6718 5.1627 6.6559 3.5795 9 3.5795z"
+                fill="#EA4335"
+              />
+            </svg>
+            Continue with Google
+          </button>
+        </div>
+
+        <!-- Divider -->
+        <div class="animate-fade-1 divider text-xs text-gray-400 font-medium">
+          or sign in with email
+        </div>
+
+        <!-- Login Form -->
+        <form
+          id="loginForm"
+          class="space-y-4"
+          onsubmit="signInWithEmail(event)"
+        >
+          <div class="animate-fade-2">
+            <label
+              class="block text-xs font-semibold text-gray-600 mb-1.5"
+              for="loginEmail"
+              >Email Address</label
+            >
+            <input
+              type="email"
+              id="loginEmail"
+              name="email"
+              class="input-field"
+              placeholder="you@studio7architects.com"
+              required
+              autocomplete="email"
+            />
+          </div>
+
+          <div class="animate-fade-2">
+            <div class="flex items-center justify-between mb-1.5">
+              <label
+                class="block text-xs font-semibold text-gray-600"
+                for="loginPassword"
+                >Password</label
+              >
+              <a
+                href="#"
+                id="forgotPasswordLink"
+                class="text-xs text-gold hover:text-gold-hover font-medium transition-colors"
+                >Forgot password?</a
+              >
+            </div>
+            <div class="relative">
+              <input
+                type="password"
+                id="loginPassword"
+                name="password"
+                class="input-field pr-11"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                onclick="togglePasswordVisibility('loginPassword', this)"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <svg
+                  id="eyeIcon-loginPassword"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="w-4.5 h-4.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center animate-fade-3">
+            <input
+              type="checkbox"
+              id="rememberMe"
+              class="w-4 h-4 rounded border-gray-300 accent-gold cursor-pointer"
+            />
+            <label
+              for="rememberMe"
+              class="ml-2 text-sm text-gray-600 cursor-pointer select-none"
+              >Remember me</label
+            >
+          </div>
+
+          <div class="animate-fade-4 pt-1">
+            <button type="submit" id="loginBtn" class="btn-primary">
+              Sign In
+            </button>
+          </div>
+        </form>
+
+        <!-- Register link -->
+        <p class="animate-fade-4 text-center text-sm text-gray-500">
+          Don't have an account?
+          <a
+            href="/register"
+            class="text-gold hover:text-gold-hover font-semibold transition-colors"
+            >Create account</a
+          >
+        </p>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div
+      id="loadingOverlay"
+      class="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center hidden"
+    >
+      <div class="relative w-12 h-12">
+        <div
+          class="absolute inset-0 border-4 border-gold/20 rounded-full"
+        ></div>
+        <div
+          class="absolute inset-0 border-4 border-t-gold border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin"
+        ></div>
+      </div>
+      <p class="mt-4 text-sm font-medium text-gray-500" id="loadingText">
+        Signing in...
+      </p>
+    </div>
+
+    <!-- Firebase Auth Script -->
+    <script src="/js/auth.js"></script>
+
+    <script>
+      // Role selector state and styling handler
+      window.selectedRole = 'user';
+
+      function setRole(role) {
+        window.selectedRole = role;
+        const userBtn = document.getElementById('roleUserBtn');
+        const adminBtn = document.getElementById('roleAdminBtn');
+        
+        if (role === 'user') {
+          userBtn.className = "py-2.5 rounded-lg transition-all duration-200 bg-white text-charcoal shadow-sm uppercase tracking-wider font-bold";
+          adminBtn.className = "py-2.5 rounded-lg transition-all duration-200 text-gray-400 hover:text-charcoal uppercase tracking-wider font-bold";
+        } else {
+          adminBtn.className = "py-2.5 rounded-lg transition-all duration-200 bg-white text-charcoal shadow-sm uppercase tracking-wider font-bold";
+          userBtn.className = "py-2.5 rounded-lg transition-all duration-200 text-gray-400 hover:text-charcoal uppercase tracking-wider font-bold";
+        }
+      }
+
+      // Forgot password handler
+      document
+        .getElementById("forgotPasswordLink")
+        .addEventListener("click", async (e) => {
+          e.preventDefault();
+          const email = document.getElementById("loginEmail").value;
+          if (!email) {
+            showError("Please enter your email address above first.");
+            return;
+          }
+          try {
+            await sendPasswordReset(email);
+            showSuccess("Password reset email sent! Check your inbox.");
+          } catch (err) {
+            showError(err.message || "Failed to send reset email.");
+          }
+        });
+    </script>
+  </body>
+</html>
