@@ -26,6 +26,12 @@ async function initFirebase() {
   const res = await fetch('/api/config');
   _firebaseConfig = await res.json();
 
+  // Validate that we got a valid config
+  if (!_firebaseConfig || !_firebaseConfig.apiKey) {
+    console.error('Firebase configuration fetched from server is empty:', _firebaseConfig);
+    throw new Error('Firebase configuration is missing. Please ensure you have configured the Firebase environment variables in your Render Service Dashboard (under the Environment tab).');
+  }
+
   // 2. Dynamically load Firebase compat SDKs
   await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
   await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
@@ -85,9 +91,10 @@ async function signInWithEmail(event) {
     const credential = await auth.signInWithEmailAndPassword(email, password);
     await handlePostAuth(credential.user);
   } catch (err) {
+    console.error('Sign-in error:', err);
     hideLoading();
     setButtonLoading('loginBtn', false);
-    showError(mapFirebaseError(err.code));
+    showError(err.code ? mapFirebaseError(err.code) : (err.message || 'An unexpected error occurred. Please try again.'));
   }
 }
 
@@ -121,9 +128,10 @@ async function registerWithEmail(event) {
 
     await handlePostAuth(credential.user);
   } catch (err) {
+    console.error('Registration error:', err);
     hideLoading();
     setButtonLoading('registerBtn', false);
-    showError(mapFirebaseError(err.code));
+    showError(err.code ? mapFirebaseError(err.code) : (err.message || 'An unexpected error occurred. Please try again.'));
   }
 }
 
@@ -143,11 +151,12 @@ async function signInWithGoogle() {
     const credential = await auth.signInWithPopup(provider);
     await handlePostAuth(credential.user);
   } catch (err) {
+    console.error('Google Sign-in error:', err);
     hideLoading();
     if (err.code === 'auth/popup-closed-by-user') {
       showError('Google sign-in was cancelled. Please try again.');
     } else {
-      showError(mapFirebaseError(err.code));
+      showError(err.code ? mapFirebaseError(err.code) : (err.message || 'An unexpected error occurred. Please try again.'));
     }
   }
 }
@@ -219,7 +228,7 @@ async function handlePostAuth(user) {
     hideLoading();
     setButtonLoading('loginBtn', false);
     setButtonLoading('registerBtn', false);
-    showError('An unexpected error occurred. Please try again.');
+    showError(err.message || 'An unexpected error occurred. Please try again.');
   }
 }
 
