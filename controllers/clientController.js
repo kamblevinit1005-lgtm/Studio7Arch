@@ -47,31 +47,40 @@ exports.getRoomsWithProducts = async (req, res) => {
 // API: Save final quotation details
 exports.saveQuotation = async (req, res) => {
   try {
-    const { clientName, clientEmail, projectName, items, subtotal, gst, grandTotal } = req.body;
+    const { quotationId, clientName, clientPhone, projectName, items, subtotal, gst, grandTotal } = req.body;
 
-    if (!clientName || !clientEmail || !items || !Array.isArray(items)) {
+    if (!clientName || !clientPhone || !items || !Array.isArray(items)) {
       return res.status(400).json({ success: false, error: 'Incomplete quotation details.' });
     }
 
     const quotation = {
       clientName,
-      clientEmail,
+      clientPhone,
       projectName: projectName || 'Residential Project',
       items,
       subtotal: Number(subtotal),
       gst: Number(gst),
       grandTotal: Number(grandTotal),
-      createdAt: new Date().toISOString(),
       status: 'pending_approval'
     };
 
-    const docRef = await db.collection('quotations').add(quotation);
-    
-    res.json({
-      success: true,
-      quotationId: docRef.id,
-      message: 'Quotation saved successfully!'
-    });
+    if (quotationId) {
+      quotation.updatedAt = new Date().toISOString();
+      await db.collection('quotations').doc(quotationId).set(quotation, { merge: true });
+      res.json({
+        success: true,
+        quotationId,
+        message: 'Quotation updated successfully!'
+      });
+    } else {
+      quotation.createdAt = new Date().toISOString();
+      const docRef = await db.collection('quotations').add(quotation);
+      res.json({
+        success: true,
+        quotationId: docRef.id,
+        message: 'Quotation saved successfully!'
+      });
+    }
   } catch (error) {
     console.error('Error saving quotation:', error);
     res.status(500).json({ success: false, error: error.message });

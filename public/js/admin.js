@@ -129,6 +129,7 @@ function redirectToAdminLogin() {
 
 // ─── API Fetch Helpers ────────────────────────────────────────────────────────
 async function fetchProducts() {
+  showProductsSkeleton();
   try {
     const res  = await adminFetch('/api/admin/products');
     const data = await res.json();
@@ -138,10 +139,14 @@ async function fetchProducts() {
       updateStats();
     }
     else if (res.status === 401 || res.status === 403) { redirectToAdminLogin(); }
-  } catch (err) { console.error('fetchProducts:', err); }
+  } catch (err) {
+    console.error('fetchProducts:', err);
+    showTableError('productTableBody', 'Failed to load products. Please check your network connection.');
+  }
 }
 
 async function fetchRooms() {
+  showRoomsSkeleton();
   try {
     const res  = await adminFetch('/api/admin/rooms');
     const data = await res.json();
@@ -152,10 +157,14 @@ async function fetchRooms() {
       updateStats();
     }
     else if (res.status === 401 || res.status === 403) { redirectToAdminLogin(); }
-  } catch (err) { console.error('fetchRooms:', err); }
+  } catch (err) {
+    console.error('fetchRooms:', err);
+    showTableError('roomsTableBody', 'Failed to load rooms. Please check your network connection.');
+  }
 }
 
 async function fetchQuotations() {
+  showQuotationsSkeleton();
   try {
     const res  = await adminFetch('/api/admin/quotations');
     const data = await res.json();
@@ -164,7 +173,10 @@ async function fetchQuotations() {
       renderQuotationsTable();
       updateStats();
     }
-  } catch (err) { console.error('fetchQuotations:', err); }
+  } catch (err) {
+    console.error('fetchQuotations:', err);
+    showTableError('quotationTableBody', 'Failed to load quotations. Please check your network connection.');
+  }
 }
 
 async function fetchSettings() {
@@ -209,6 +221,12 @@ function switchTab(tabId) {
 function renderProductsTable() {
   const tbody = document.getElementById('productTableBody');
   if (!tbody) return;
+
+  const badge = document.getElementById('productCountBadge');
+  if (badge) {
+    badge.textContent = `${products.length} item${products.length === 1 ? '' : 's'}`;
+  }
+
   tbody.innerHTML = '';
 
   if (products.length === 0) {
@@ -270,6 +288,12 @@ function renderProductsTable() {
 function renderQuotationsTable() {
   const tbody = document.getElementById('quotationTableBody');
   if (!tbody) return;
+
+  const badge = document.getElementById('quotationCountBadge');
+  if (badge) {
+    badge.textContent = `${quotations.length} quote${quotations.length === 1 ? '' : 's'}`;
+  }
+
   tbody.innerHTML = '';
 
   if (quotations.length === 0) {
@@ -291,7 +315,7 @@ function renderQuotationsTable() {
     tr.innerHTML = `
       <td class="py-4 px-6 font-mono text-xs font-bold text-gray-400">${q.id.slice(0,8)}…</td>
       <td class="py-4 px-6 font-semibold text-gray-900">${q.clientName}</td>
-      <td class="py-4 px-6 text-gray-500 text-sm">${q.clientEmail}</td>
+      <td class="py-4 px-6 text-gray-500 text-sm">${q.clientPhone}</td>
       <td class="py-4 px-6 text-gray-600 font-medium">${q.projectName || 'Residential Project'}</td>
       <td class="py-4 px-6 text-gray-400 text-xs">${date}</td>
       <td class="py-4 px-6 text-right font-medium text-gray-700">₹${(q.subtotal||0).toLocaleString('en-IN')}</td>
@@ -406,7 +430,14 @@ function openProductDrawer(productId = null) {
       }
       document.getElementById('pFormCategory').value = p.category || '';
       document.getElementById('pFormUnit').value     = p.unit    || '';
-      document.getElementById('pFormOrder').value    = p.order   ?? 1;
+      
+      // Populate base price if a standard material exists
+      if (p.materials && p.materials.length > 0) {
+        document.getElementById('pFormBasePrice').value = p.materials[0].price || '';
+      } else {
+        document.getElementById('pFormBasePrice').value = '';
+      }
+
       document.getElementById('pFormNote').value     = p.note    || '';
       document.getElementById('pFormIsActive').checked = p.isActive !== false;
 
@@ -437,6 +468,7 @@ function closeProductDrawer() {
 function clearProductForm() {
   document.getElementById('productForm').reset();
   document.getElementById('productFormId').value = '';
+  document.getElementById('pFormBasePrice').value = '';
   document.getElementById('coverImagePreviewContainer').classList.add('hidden');
   document.getElementById('coverImagePreview').src = '';
   document.getElementById('materialsRowsList').innerHTML    = '';
@@ -585,14 +617,15 @@ function addConfigurationRow(data = null) {
 // ─── Submit Product Form ──────────────────────────────────────────────────────
 async function submitProductForm() {
   const id       = document.getElementById('productFormId').value;
-  const name     = document.getElementById('pFormName').value.trim();
+  const name     = document.getElementById('pFormName').value;
   const roomId   = document.getElementById('pFormRoomId').value;
-  const category = document.getElementById('pFormCategory').value.trim();
-  const unit     = document.getElementById('pFormUnit').value.trim();
-  const order    = Number(document.getElementById('pFormOrder').value || 1);
+  const category = document.getElementById('pFormCategory').value;
+  const unit     = document.getElementById('pFormUnit').value;
+  const basePrice = document.getElementById('pFormBasePrice').value.trim();
   const note     = document.getElementById('pFormNote').value.trim();
   const isActive = document.getElementById('pFormIsActive').checked;
   const imageUrl = document.getElementById('pFormImageUrl').value.trim();
+  const order    = 1; // Default sort order
 
   if (!name || !category || !unit) {
     showToast('Please fill out Name, Category, and Unit fields.', 'error');
@@ -608,6 +641,16 @@ async function submitProductForm() {
     const matUnit= row.querySelector('.mat-unit').value.trim();
     if (matId && label) materials.push({ id: matId, label, price, unit: matUnit });
   });
+
+  // Auto-generate standard base material if basePrice is entered and materials list is empty
+  if (materials.length === 0 && basePrice !== '') {
+    materials.push({
+      id: 'm1',
+      label: 'Standard Finish',
+      price: Number(basePrice),
+      unit: unit
+    });
+  }
 
   // Collect features
   const features = [];
@@ -757,7 +800,7 @@ function showQuoteDetails(quoteId) {
 
   document.getElementById('modalQuoteId').textContent   = `Ref: ${quote.id}`;
   document.getElementById('modalClientName').textContent = quote.clientName;
-  document.getElementById('modalClientEmail').textContent= quote.clientEmail;
+  document.getElementById('modalClientPhone').textContent= quote.clientPhone;
   document.getElementById('modalProjectName').textContent= quote.projectName || 'Residential Design';
   document.getElementById('modalQuoteDate').textContent  = new Date(quote.createdAt).toLocaleString('en-IN');
 
@@ -877,4 +920,68 @@ function populateRoomSelect() {
   if (currentVal) {
     select.value = currentVal;
   }
+}
+
+function showProductsSkeleton() {
+  const tbody = document.getElementById('productTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = Array(4).fill(0).map(() => `
+    <tr class="animate-pulse">
+      <td class="py-4 px-6"><div class="w-12 h-12 bg-gray-200 rounded-lg"></div></td>
+      <td class="py-4 px-6">
+        <div class="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
+        <div class="h-3 bg-gray-200 rounded w-1/2"></div>
+      </td>
+      <td class="py-4 px-6"><div class="h-4 bg-gray-200 rounded w-24"></div></td>
+      <td class="py-4 px-6"><div class="h-5 bg-gray-200 rounded-full w-16"></div></td>
+      <td class="py-4 px-6"><div class="h-4 bg-gray-200 rounded w-10"></div></td>
+      <td class="py-4 px-6 text-center"><div class="h-5 bg-gray-200 rounded-full w-12 mx-auto"></div></td>
+      <td class="py-4 px-6 text-center"><div class="h-4 bg-gray-200 rounded w-6 mx-auto"></div></td>
+      <td class="py-4 px-6 text-center"><div class="h-8 bg-gray-200 rounded-lg w-16 mx-auto"></div></td>
+    </tr>
+  `).join('');
+}
+
+function showRoomsSkeleton() {
+  const tbody = document.getElementById('roomsTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = Array(3).fill(0).map(() => `
+    <tr class="animate-pulse">
+      <td class="py-4 px-6"><div class="h-4 bg-gray-200 rounded w-24 font-mono"></div></td>
+      <td class="py-4 px-6"><div class="h-4 bg-gray-200 rounded w-28"></div></td>
+      <td class="py-4 px-6"><div class="h-8 bg-gray-200 rounded-lg w-8"></div></td>
+      <td class="py-4 px-6 text-center"><div class="h-4 bg-gray-200 rounded w-6 mx-auto"></div></td>
+    </tr>
+  `).join('');
+}
+
+function showQuotationsSkeleton() {
+  const tbody = document.getElementById('quotationTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = Array(4).fill(0).map(() => `
+    <tr class="animate-pulse">
+      <td class="py-4 px-6"><div class="h-4 bg-gray-200 rounded w-16 font-mono"></div></td>
+      <td class="py-4 px-6"><div class="h-4 bg-gray-200 rounded w-28"></div></td>
+      <td class="py-4 px-6"><div class="h-4 bg-gray-200 rounded w-36"></div></td>
+      <td class="py-4 px-6 text-gray-600 font-medium"><div class="h-4 bg-gray-200 rounded w-32"></div></td>
+      <td class="py-4 px-6 text-gray-400 text-xs"><div class="h-4 bg-gray-200 rounded w-20"></div></td>
+      <td class="py-4 px-6 text-right font-medium"><div class="h-4 bg-gray-200 rounded w-16 ml-auto"></div></td>
+      <td class="py-4 px-6 text-right font-bold"><div class="h-4 bg-gray-200 rounded w-20 ml-auto"></div></td>
+      <td class="py-4 px-6 text-center"><div class="h-8 bg-gray-200 rounded-lg w-12 mx-auto"></div></td>
+    </tr>
+  `).join('');
+}
+
+function showTableError(tbodyId, message) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  const table = tbody.closest('table');
+  const cols = table ? table.querySelectorAll('thead th').length : 5;
+  tbody.innerHTML = `<tr><td colspan="${cols}" class="py-12 text-center text-red-500 font-semibold text-sm">
+    <div class="flex flex-col items-center gap-2">
+      <i data-lucide="wifi-off" class="w-8 h-8 opacity-60 mx-auto"></i>
+      <p>${message}</p>
+    </div>
+  </td></tr>`;
+  lucide.createIcons();
 }

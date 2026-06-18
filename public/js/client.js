@@ -5,6 +5,11 @@ let catalog = { rooms: [], products: [], settings: {} };
 let cart = [];
 let activeProduct = null;
 let currentRoomId = null;
+let isQuoteSaved = false;
+let savedQuotationId = null;
+let savedClientName = '';
+let savedClientPhone = '';
+let savedProjectName = '';
 
 /**
  * Maps svgId string keys (stored in Firestore) to Lucide icon names.
@@ -701,11 +706,21 @@ function addItemToCart() {
   cart.push(cartItem);
   renderCart();
   closeDrawer();
+  if (savedQuotationId) {
+    autoUpdateQuotation();
+  } else {
+    isQuoteSaved = false;
+  }
 }
 
 function removeCartItem(cartId) {
   cart = cart.filter(item => item.cartId !== cartId);
   renderCart();
+  if (savedQuotationId) {
+    autoUpdateQuotation();
+  } else {
+    isQuoteSaved = false;
+  }
 }
 
 // Compute & display running cart estimate
@@ -800,7 +815,7 @@ async function submitQuotation(event) {
   event.preventDefault();
 
   const clientName = document.getElementById('formClientName').value;
-  const clientEmail = document.getElementById('formClientEmail').value;
+  const clientPhone = document.getElementById('formClientPhone').value;
   const projectName = document.getElementById('formProjectName').value || 'Interior Estimations';
 
   const subtotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
@@ -809,8 +824,9 @@ async function submitQuotation(event) {
   const grandTotal = subtotal + gst;
 
   const payload = {
+    quotationId: savedQuotationId,
     clientName,
-    clientEmail,
+    clientPhone,
     projectName,
     items: cart,
     subtotal,
@@ -826,12 +842,17 @@ async function submitQuotation(event) {
     });
     const result = await response.json();
     if (result.success) {
+      isQuoteSaved = true;
+      savedQuotationId = result.quotationId;
+      savedClientName = clientName;
+      savedClientPhone = clientPhone;
+      savedProjectName = projectName;
       alert(`Quote saved successfully! Invoice reference: ${result.quotationId}`);
       
       // Update print meta fields
       document.getElementById('printQuoteId').textContent = result.quotationId;
       document.getElementById('printClientName').textContent = clientName;
-      document.getElementById('printClientEmail').textContent = clientEmail;
+      document.getElementById('printClientPhone').textContent = clientPhone;
       document.getElementById('printProjectName').textContent = projectName;
       document.getElementById('printQuoteDate').textContent = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -849,6 +870,12 @@ async function submitQuotation(event) {
 function handlePrintQuote() {
   if (cart.length === 0) {
     alert('Configure custom interior items first before printing quotes.');
+    return;
+  }
+
+  if (!isQuoteSaved) {
+    alert('Please save the quotation first before printing or generating the PDF.');
+    openSaveModal();
     return;
   }
 
@@ -890,4 +917,45 @@ function handlePrintQuote() {
   document.getElementById('printGrandTotal').textContent = `₹${grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 
   window.print();
+}
+
+async function autoUpdateQuotation() {
+  if (!savedQuotationId) return;
+
+  const subtotal = cart.reduce((sum, item) => sum + item.totalPrice, 0);
+  const gstRate = catalog.settings.gstRate || 18;
+  const gst = subtotal * (gstRate / 100);
+  const grandTotal = subtotal + gst;
+
+  const payload = {
+    quotationId: savedQuotationId,
+    clientName: savedClientName,
+    clientPhone: savedClientPhone,
+    projectName: savedProjectName,
+    items: cart,
+    subtotal,
+    gst,
+    grandTotal
+  };
+
+  try {
+    const response = await fetch('/api/client/quotations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (result.success) {
+      console.log('Quotation auto-updated in background:', savedQuotationId);
+      document.getElementById('printQuoteId').textContent = savedQuotationId;
+      document.getElementById('printClientName').textContent = savedClientName;
+      document.getElementById('printClientPhone').textContent = savedClientPhone;
+      document.getElementById('printProjectName').textContent = savedProjectName;
+      isQuoteSaved = true;
+    } else {
+      console.error('Failed to auto-update quotation:', result.error);
+    }
+  } catch (err) {
+    console.error('Error auto-updating quotation:', err);
+  }
 }
